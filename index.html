@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arquitectura de Software — Guía Completa</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #1c2333;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #f78166;
+    --accent4: #d2a8ff;
+    --accent5: #ffa657;
+    --gold: #e3b341;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Lora', Georgia, serif;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0d1117 0%, #1a2332 50%, #0d1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 80px 40px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -100px; left: -100px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(88,166,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; right: -80px;
+    width: 350px; height: 350px;
+    background: radial-gradient(circle, rgba(63,185,80,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(88,166,255,0.3);
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #e6edf3 0%, #58a6ff 50%, #3fb950 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+  header p {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    background: rgba(13,17,23,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    z-index: 100;
+    overflow-x: auto;
+  }
+  nav ul {
+    display: flex;
+    list-style: none;
+    gap: 0;
+    min-width: max-content;
+  }
+  nav a {
+    display: block;
+    padding: 14px 18px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: color 0.2s, border-bottom 0.2s;
+    border-bottom: 2px solid transparent;
+  }
+  nav a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* MAIN */
+  main { max-width: 960px; margin: 0 auto; padding: 60px 30px; }
+
+  /* SECTION */
+  section { margin-bottom: 80px; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .section-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(88,166,255,0.1);
+    border: 1px solid rgba(88,166,255,0.25);
+    padding: 3px 10px;
+    border-radius: 4px;
+  }
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--accent4);
+    margin: 28px 0 12px;
+  }
+  p { margin-bottom: 16px; color: #c9d1d9; }
+
+  /* CARDS */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 20px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover { border-color: rgba(88,166,255,0.4); transform: translateY(-2px); }
+  .card h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-icon {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+
+  /* HIGHLIGHT BOX */
+  .highlight {
+    border-left: 3px solid var(--accent);
+    background: rgba(88,166,255,0.05);
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 20px 0;
+    font-style: italic;
+    color: #a8c8f0;
+  }
+
+  /* EXAMPLE BOX */
+  .example-box {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px;
+    margin: 20px 0;
+  }
+  .example-box .ex-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent5);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .example-box .ex-label::before {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent5);
+    display: inline-block;
+  }
+
+  /* STEP LIST */
+  .step-list { list-style: none; counter-reset: steps; }
+  .step-list li {
+    counter-increment: steps;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .step-list li:last-child { border-bottom: none; }
+  .step-list li::before {
+    content: counter(steps);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+    background: rgba(88,166,255,0.1);
+    border: 1px solid rgba(88,166,255,0.3);
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* DIAGRAM */
+  .diagram {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    text-align: center;
+    margin: 24px 0;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .diagram-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 8px 0;
+  }
+  .d-box {
+    border: 2px solid;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    min-width: 100px;
+  }
+  .d-blue { border-color: var(--accent); color: var(--accent); background: rgba(88,166,255,0.08); }
+  .d-green { border-color: var(--accent2); color: var(--accent2); background: rgba(63,185,80,0.08); }
+  .d-purple { border-color: var(--accent4); color: var(--accent4); background: rgba(210,168,255,0.08); }
+  .d-orange { border-color: var(--accent5); color: var(--accent5); background: rgba(255,166,87,0.08); }
+  .d-red { border-color: var(--accent3); color: var(--accent3); background: rgba(247,129,102,0.08); }
+  .d-arrow { color: var(--text-muted); font-size: 18px; }
+
+  /* TAG BADGE */
+  .badge {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    margin: 2px;
+  }
+  .badge-blue { background: rgba(88,166,255,0.15); color: var(--accent); border: 1px solid rgba(88,166,255,0.3); }
+  .badge-green { background: rgba(63,185,80,0.15); color: var(--accent2); border: 1px solid rgba(63,185,80,0.3); }
+  .badge-purple { background: rgba(210,168,255,0.15); color: var(--accent4); border: 1px solid rgba(210,168,255,0.3); }
+  .badge-orange { background: rgba(255,166,87,0.15); color: var(--accent5); border: 1px solid rgba(255,166,87,0.3); }
+
+  /* PROS CONS */
+  .pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+  .pros, .cons {
+    padding: 16px;
+    border-radius: 8px;
+  }
+  .pros { background: rgba(63,185,80,0.06); border: 1px solid rgba(63,185,80,0.2); }
+  .cons { background: rgba(247,129,102,0.06); border: 1px solid rgba(247,129,102,0.2); }
+  .pros h5 { color: var(--accent2); font-family: 'Syne', sans-serif; margin-bottom: 8px; }
+  .cons h5 { color: var(--accent3); font-family: 'Syne', sans-serif; margin-bottom: 8px; }
+  .pros ul, .cons ul { list-style: none; font-size: 0.9rem; }
+  .pros li::before { content: '✓ '; color: var(--accent2); }
+  .cons li::before { content: '✗ '; color: var(--accent3); }
+  .pros li, .cons li { padding: 3px 0; }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 60px 0;
+  }
+
+  /* ===== EVALUACIÓN ===== */
+  #evaluacion {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px;
+    margin-top: 20px;
+  }
+  .eval-intro {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .eval-intro h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    background: linear-gradient(90deg, var(--gold), var(--accent5));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+  .eval-intro p { color: var(--text-muted); }
+
+  /* TRUE/FALSE */
+  .tf-section h3 {
+    color: var(--gold);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+  }
+  .tf-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+  .tf-item.correct { border-color: var(--accent2); background: rgba(63,185,80,0.04); }
+  .tf-item.incorrect { border-color: var(--accent3); background: rgba(247,129,102,0.04); }
+
+  .tf-question {
+    font-size: 0.97rem;
+    margin-bottom: 14px;
+    color: var(--text);
+  }
+  .tf-buttons { display: flex; gap: 10px; }
+  .tf-btn {
+    padding: 8px 24px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    color: var(--text-muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+  .tf-btn:hover { background: var(--bg3); color: var(--text); border-color: var(--accent); }
+  .tf-btn.selected-true { background: rgba(63,185,80,0.15); border-color: var(--accent2); color: var(--accent2); }
+  .tf-btn.selected-false { background: rgba(247,129,102,0.15); border-color: var(--accent3); color: var(--accent3); }
+
+  .tf-feedback {
+    display: none;
+    margin-top: 12px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+  .tf-feedback.show { display: block; }
+  .tf-feedback.ok { background: rgba(63,185,80,0.08); border: 1px solid rgba(63,185,80,0.2); color: #7ee787; }
+  .tf-feedback.wrong { background: rgba(247,129,102,0.08); border: 1px solid rgba(247,129,102,0.2); color: #ffa198; }
+
+  /* OPEN QUESTIONS */
+  .open-section { margin-top: 48px; }
+  .open-section h3 {
+    color: var(--accent4);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+  }
+  .open-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px;
+    margin-bottom: 20px;
+  }
+  .open-q-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--accent4);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .open-question {
+    font-size: 0.97rem;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+  .open-textarea {
+    width: 100%;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Lora', Georgia, serif;
+    font-size: 0.9rem;
+    padding: 14px;
+    resize: vertical;
+    min-height: 90px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .open-textarea:focus { border-color: var(--accent4); }
+  .open-check-btn {
+    margin-top: 10px;
+    padding: 8px 22px;
+    background: rgba(210,168,255,0.1);
+    border: 1px solid rgba(210,168,255,0.3);
+    color: var(--accent4);
+    border-radius: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+  .open-check-btn:hover { background: rgba(210,168,255,0.2); }
+  .open-feedback {
+    display: none;
+    margin-top: 12px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    line-height: 1.7;
+  }
+  .open-feedback.show { display: block; }
+  .open-feedback.ok { background: rgba(63,185,80,0.06); border: 1px solid rgba(63,185,80,0.2); color: #7ee787; }
+  .open-feedback.partial { background: rgba(255,166,87,0.06); border: 1px solid rgba(255,166,87,0.2); color: var(--accent5); }
+  .open-feedback.wrong { background: rgba(247,129,102,0.06); border: 1px solid rgba(247,129,102,0.2); color: #ffa198; }
+  .feedback-correct {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  /* SCORE */
+  .score-box {
+    display: none;
+    text-align: center;
+    margin-top: 32px;
+    padding: 28px;
+    background: linear-gradient(135deg, rgba(88,166,255,0.05), rgba(63,185,80,0.05));
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .score-box.show { display: block; }
+  .score-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .check-all-btn {
+    display: block;
+    margin: 32px auto 0;
+    padding: 14px 40px;
+    background: linear-gradient(135deg, rgba(88,166,255,0.15), rgba(63,185,80,0.1));
+    border: 1px solid rgba(88,166,255,0.4);
+    color: var(--accent);
+    border-radius: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .check-all-btn:hover { background: rgba(88,166,255,0.2); transform: translateY(-1px); }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 40px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  /* SCROLL TOP */
+  .scroll-top {
+    position: fixed;
+    bottom: 30px; right: 30px;
+    width: 42px; height: 42px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-muted);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    z-index: 99;
+  }
+  .scroll-top:hover { border-color: var(--accent); color: var(--accent); }
+
+  @media (max-width: 600px) {
+    main { padding: 40px 16px; }
+    .pros-cons { grid-template-columns: 1fr; }
+    #evaluacion { padding: 24px 16px; }
+    header { padding: 50px 20px 40px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">AIEP · Análisis de Sistemas</div>
+  <h1>Arquitectura de Software</h1>
+  <p>Fundamentos, patrones, buenas prácticas y evaluación interactiva. Semanas 8 y 9.</p>
+</header>
+
+<nav>
+  <ul>
+    <li><a href="#fundamentos">Fundamentos</a></li>
+    <li><a href="#decisiones">Decisiones</a></li>
+    <li><a href="#perspectivas">Perspectivas</a></li>
+    <li><a href="#patrones">Patrones</a></li>
+    <li><a href="#mvc">MVC</a></li>
+    <li><a href="#capas">Capas</a></li>
+    <li><a href="#repositorio">Repositorio</a></li>
+    <li><a href="#cliente-servidor">Cliente-Servidor</a></li>
+    <li><a href="#buenas-practicas">Buenas Prácticas</a></li>
+    <li><a href="#evaluacion">Evaluación</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <!-- ===================== FUNDAMENTOS ===================== -->
+  <section id="fundamentos">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2>Fundamentos de la Arquitectura de Software</h2>
+    </div>
+
+    <p>La <strong>arquitectura de software</strong> es la representación de la estructura del sistema: comprende los componentes de software, sus propiedades externas y las restricciones entre ellos. El diseño arquitectónico es un proceso de múltiples capas donde se planea la distribución del sistema para cubrir los <em>requerimientos funcionales y no funcionales</em>.</p>
+
+    <div class="highlight">
+      "El programar sin tener una idea plasmada a través de una arquitectura es como explorar un bosque en la noche y sin linterna."
+    </div>
+
+    <h3>¿Por qué es importante la arquitectura?</h3>
+
+    <div class="grid-2">
+      <div class="card">
+        <h4><span class="card-icon" style="background:rgba(88,166,255,0.12);">💬</span> Comunicación</h4>
+        <p style="font-size:0.9rem;">Permite la comunicación entre todos los participantes del proyecto (stakeholders), facilitando un lenguaje común.</p>
+      </div>
+      <div class="card">
+        <h4><span class="card-icon" style="background:rgba(63,185,80,0.12);">⚡</span> Decisiones tempranas</h4>
+        <p style="font-size:0.9rem;">Resalta las primeras decisiones de diseño que tendrán efecto profundo en todo el trabajo de ingeniería siguiente.</p>
+      </div>
+      <div class="card">
+        <h4><span class="card-icon" style="background:rgba(210,168,255,0.12);">🔄</span> Reutilización</h4>
+        <p style="font-size:0.9rem;">Los patrones y estilos arquitectónicos son transferibles y pueden aplicarse al diseño de otros sistemas.</p>
+      </div>
+      <div class="card">
+        <h4><span class="card-icon" style="background:rgba(255,166,87,0.12);">💰</span> Reducción de costos</h4>
+        <p style="font-size:0.9rem;">Permite actualizar sistemas sin degradar su calidad y principalmente reduce los costos de mantenimiento.</p>
+      </div>
+    </div>
+
+    <h3>Arquitectura vs. Ingeniería de Software</h3>
+    <div class="example-box">
+      <div class="ex-label">Distinción clave</div>
+      <p style="font-size:0.9rem;"><strong>Arquitectura de Software:</strong> Es la <em>estructura</em> del sistema — esquemas, diagramas, selección de lenguaje, interfaces, comportamientos de componentes. Opera a alto nivel de abstracción.</p>
+      <p style="font-size:0.9rem; margin-top:8px;"><strong>Ingeniería de Software:</strong> Es la <em>ciencia</em> que estudia los principios y metodologías de desarrollo. Abarca todos los procesos relacionados con desarrollar programas, incluyendo la arquitectura.</p>
+    </div>
+
+    <h3>Requerimientos No Funcionales que afectan la arquitectura</h3>
+    <div class="grid-2">
+      <div class="card">
+        <h4 style="color:var(--accent);">⚙️ Rendimiento</h4>
+        <p style="font-size:0.9rem;">La arquitectura debe localizar operaciones críticas dentro de un pequeño número de componentes replicables en distintos procesadores.</p>
+      </div>
+      <div class="card">
+        <h4 style="color:var(--accent2);">🛡️ Seguridad</h4>
+        <p style="font-size:0.9rem;">Requiere niveles protegidos en las capas más internas y un alto grado de validación aplicado a las capas.</p>
+      </div>
+      <div class="card">
+        <h4 style="color:var(--accent4);">🔒 Protección</h4>
+        <p style="font-size:0.9rem;">Las operaciones de protección deben ubicarse en un componente individual para reducir costos y facilitar desactivación segura.</p>
+      </div>
+      <div class="card">
+        <h4 style="color:var(--accent5);">🔧 Mantenibilidad</h4>
+        <p style="font-size:0.9rem;">Un diseño arquitectónico claro permite actualizar el sistema sabiendo por dónde empezar sin degradar la calidad del software.</p>
+      </div>
+    </div>
+
+    <div class="example-box">
+      <div class="ex-label">Ejemplo del mundo real</div>
+      <p style="font-size:0.9rem;">Una app bancaria necesita: <span class="badge badge-blue">rendimiento</span> para procesar miles de transacciones por segundo, <span class="badge badge-green">seguridad</span> para proteger datos financieros, <span class="badge badge-purple">disponibilidad</span> 24/7, y <span class="badge badge-orange">mantenibilidad</span> para agregar nuevas funciones sin tumbar el sistema. Estos requerimientos definen su arquitectura.</p>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ===================== DECISIONES ===================== -->
+  <section id="decisiones">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2>Decisiones en el Diseño Arquitectónico</h2>
+    </div>
+
+    <p>El diseño arquitectónico es la actividad <strong>inicial</strong> de la fase de diseño, cuyo objetivo es identificar los subsistemas y establecer un marco de trabajo para gestionar el control y la comunicación entre ellos. No hay un estilo único correcto — depende de las necesidades del sistema.</p>
+
+    <h3>Preguntas clave que todo arquitecto debe responder</h3>
+    <ul class="step-list">
+      <li>¿Existe alguna arquitectura genérica que actúe como plantilla para el sistema que se está diseñando?</li>
+      <li>¿Cómo se distribuirá el sistema a través de núcleos o procesadores?</li>
+      <li>¿Qué patrones o estilos arquitectónicos pueden usarse?</li>
+      <li>¿Cuál será el enfoque fundamental para estructurar el sistema?</li>
+      <li>¿Cómo se separarán los componentes en subcomponentes?</li>
+      <li>¿Qué estrategia se usará para controlar la operación de los componentes?</li>
+      <li>¿Cuál organización arquitectónica es mejor para los requerimientos no funcionales?</li>
+      <li>¿Cómo se evaluará y documentará el diseño arquitectónico?</li>
+    </ul>
+
+    <h3>Etapas de Desarrollo Basado en Arquitectura</h3>
+    <div class="diagram">
+      <div class="diagram-row">
+        <div class="d-box d-blue">Caso de negocio</div>
+        <span class="d-arrow">→</span>
+        <div class="d-box d-green">Comprender requisitos</div>
+        <span class="d-arrow">→</span>
+        <div class="d-box d-purple">Crear / Seleccionar arquitectura</div>
+      </div>
+      <div style="margin:8px 0; color:var(--text-muted); font-size:20px;">↓</div>
+      <div class="diagram-row">
+        <div class="d-box d-orange">Asegurar ajuste</div>
+        <span class="d-arrow">←</span>
+        <div class="d-box d-red">Implementar sistema</div>
+        <span class="d-arrow">←</span>
+        <div class="d-box d-blue">Analizar / Evaluar</div>
+        <span class="d-arrow">←</span>
+        <div class="d-box d-green">Comunicar arquitectura</div>
+      </div>
+    </div>
+
+    <h3>Niveles de abstracción en el diseño</h3>
+    <div class="grid-2">
+      <div class="card">
+        <h4 style="color:var(--accent);">Nivel 1 — Estilo Arquitectónico</h4>
+        <p style="font-size:0.9rem;">El más general. Permite estudiar propiedades del sistema sin llegar al código fuente. Ejemplos: capas, cliente-servidor, blackboard.</p>
+      </div>
+      <div class="card">
+        <h4 style="color:var(--accent4);">Nivel 2 — Patrones de Diseño</h4>
+        <p style="font-size:0.9rem;">Orientado al diseño del software. Soluciones probadas para problemas recurrentes en contextos específicos.</p>
+      </div>
+      <div class="card">
+        <h4 style="color:var(--accent2);">Nivel 3 — Diseño de Componentes</h4>
+        <p style="font-size:0.9rem;">El más detallado. Especifica el comportamiento interno de cada componente o módulo del sistema.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ===================== PERSPECTIVAS / ESTILOS ===================== -->
+  <section id="perspectivas">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2>Perspectivas y Estilos Arquitectónicos</h2>
+    </div>
+
+    <p>Los estilos arquitectónicos son soluciones probadas a problemas recurrentes a nivel global del sistema. Cada uno ofrece ventajas y desventajas según el contexto.</p>
+
+    <!-- Centrada en datos -->
+    <h3>🗄️ Arquitectura Centrada en Datos (Blackboard)</h3>
+    <p>Los datos se centralizan y otros componentes acceden a ese centro para gestionarlos o modificarlos. El objetivo es lograr que los datos estén completos y accesibles.</p>
+
+    <div class="pros-cons">
+      <div class="pros">
+        <h5>✦ Ventajas</h5>
+        <ul>
+          <li>Datos completos con copia de seguridad</li>
+          <li>Escalabilidad y reutilización de agentes</li>
+          <li>Reduce sobrecarga de datos transitorios</li>
+        </ul>
+      </div>
+      <div class="cons">
+        <h5>✦ Desventajas</h5>
+        <ul>
+          <li>Vulnerable a fallas y duplicación</li>
+          <li>Gran dependencia de la estructura de datos</li>
+          <li>Evolución de datos difícil y cara</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="example-box">
+      <div class="ex-label">Ejemplo</div>
+      <p style="font-size:0.9rem;">Un sistema de reconocimiento de voz: múltiples módulos especializados (fonético, semántico, gramatical) leen y escriben en una pizarra compartida hasta llegar a la interpretación correcta. Ningún módulo sabe del resultado final de los demás; solo leen el estado actual del repositorio.</p>
+    </div>
+
+    <!-- Flujo de datos -->
+    <h3>🔀 Arquitectura de Flujo de Datos (Pipes & Filters)</h3>
+    <p>El sistema se ve como una serie de transformaciones en elementos consecutivos. Los datos ingresan y fluyen a través de módulos uno por uno hasta llegar a un destino final.</p>
+
+    <div class="diagram">
+      <div class="diagram-row">
+        <div class="d-box d-blue">Entrada</div>
+        <span class="d-arrow">→|</span>
+        <div class="d-box d-green">Filtro 1</div>
+        <span class="d-arrow">|→</span>
+        <div class="d-box d-purple">Filtro 2</div>
+        <span class="d-arrow">|→</span>
+        <div class="d-box d-orange">Filtro 3</div>
+        <span class="d-arrow">→</span>
+        <div class="d-box d-red">Salida</div>
+      </div>
+    </div>
+
+    <div class="example-box">
+      <div class="ex-label">Ejemplo</div>
+      <p style="font-size:0.9rem;">Un compilador: el código fuente pasa por módulos en cadena — análisis léxico → análisis sintáctico → análisis semántico → generación de código — cada uno transforma la entrada y pasa el resultado al siguiente.</p>
+    </div>
+
+    <!-- Orientada a objetos -->
+    <h3>📦 Arquitectura Orientada a Objetos</h3>
+    <p>Los componentes del sistema <strong>encapsulan datos y operaciones</strong>. La comunicación ocurre mediante llamadas a métodos. Favorece la modularidad, herencia y reutilización.</p>
+
+    <!-- SOA -->
+    <h3>🌐 Arquitecturas Orientadas a Servicios (SOA)</h3>
+    <p>Las funcionalidades se definen como servicios independientes con interfaces bien definidas, que pueden ser llamados en secuencias para formar procesos de negocio. Es <em>independiente</em> de tecnologías específicas.</p>
+
+    <div class="example-box">
+      <div class="ex-label">Ejemplo</div>
+      <p style="font-size:0.9rem;">Una tienda online: el servicio de catálogo, el de pagos, el de envíos y el de notificaciones son servicios independientes que se comunican entre sí. Puedes cambiar el proveedor de pagos sin tocar el catálogo.</p>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ===================== PATRONES ===================== -->
+  <section id="patrones">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2>Principio de los Patrones en Arquitectura</h2>
+    </div>
+
+    <p>Los <strong>patrones de diseño</strong> son el esqueleto de las soluciones a problemas comunes en el desarrollo de software. Brindan una solución ya probada y documentada para problemas que aparecen en contextos similares.</p>
+
+    <div class="highlight">
+      Si el impacto del patrón es relevante a la totalidad del sistema → hablamos de <strong>patrón de arquitectura</strong>. Si solo concierne a un subcomponente → es un <strong>patrón de diseño</strong>.
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h4 style="color:var(--accent5);">Patrón Arquitectónico</h4>
+        <p style="font-size:0.9rem;">Describe un problema recurrente de diseño en contextos arquitectónicos específicos y representa un esquema genérico para su solución. Afecta a la <strong>totalidad del sistema</strong>.</p>
+        <p style="font-size:0.85rem; color:var(--text-muted);">Fase: Diseño inicial.</p>
+      </div>
+      <div class="card">
+        <h4 style="color:var(--accent4);">Patrón de Diseño</h4>
+        <p style="font-size:0.9rem;">Provee un esquema para refinar los subsistemas o componentes. Son independientes de lenguajes y paradigmas. Afectan a <strong>subsistemas</strong>.</p>
+        <p style="font-size:0.85rem; color:var(--text-muted);">Fase: Diseño detallado.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ===================== MVC ===================== -->
+  <section id="mvc">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2>Patrón Modelo-Vista-Controlador (MVC)</h2>
+    </div>
+
+    <p>Uno de los patrones más utilizados en la industria. Separa el sistema en <strong>3 componentes lógicos</strong>, cada uno con responsabilidades específicas. Favorece la modularidad, escalabilidad y facilidad de mantenimiento.</p>
+
+    <div class="diagram">
+      <div class="diagram-row">
+        <div class="d-box d-purple">USUARIO<br><small style="font-size:10px">genera eventos</small></div>
+        <span class="d-arrow">→</span>
+        <div class="d-box d-blue">CONTROLADOR<br><small style="font-size:10px">enlace</small></div>
+        <span class="d-arrow">→</span>
+        <div class="d-box d-green">MODELO<br><small style="font-size:10px">datos / CRUD</small></div>
+      </div>
+      <div style="margin:10px 0; color:var(--text-muted);">↓ responde visualmente</div>
+      <div class="diagram-row">
+        <div class="d-box d-orange">VISTA<br><small style="font-size:10px">interfaz gráfica</small></div>
+      </div>
+    </div>
+
+    <h3>Los 3 componentes</h3>
+
+    <div class="card">
+      <h4><span class="card-icon" style="background:rgba(255,166,87,0.12);">🖥️</span> Vista</h4>
+      <p style="font-size:0.9rem;">Representación de la <strong>interfaz gráfica de usuario (GUI)</strong>. Captura los eventos generados por el usuario e interactúa con él. Siempre muestra la información del modelo. <em>Nota: NO maneja lógica de datos.</em></p>
+    </div>
+
+    <div class="card">
+      <h4><span class="card-icon" style="background:rgba(63,185,80,0.12);">🗃️</span> Modelo</h4>
+      <p style="font-size:0.9rem;">Contiene la <strong>funcionalidad y los datos básicos</strong>. Gestiona operaciones CRUD (Crear, Leer, Actualizar, Borrar). También se le llama "Lógica de Negocio" — convierte las actividades del mundo real en modificaciones de la información.</p>
+    </div>
+
+    <div class="card">
+      <h4><span class="card-icon" style="background:rgba(88,166,255,0.12);">🔗</span> Controlador</h4>
+      <p style="font-size:0.9rem;">Contiene el código para <strong>responder a las acciones</strong> solicitadas. Sirve de enlace entre la Vista y el Modelo. <em>No manipula datos directamente ni muestra salida</em> — solo coordina.</p>
+    </div>
+
+    <h3>Flujo completo</h3>
+    <ul class="step-list">
+      <li>El usuario interactúa con la <strong>Vista</strong> (genera un evento).</li>
+      <li>La Vista envía el evento al <strong>Controlador</strong>.</li>
+      <li>El Controlador recibe el evento y solicita cambios al <strong>Modelo</strong>.</li>
+      <li>El Modelo realiza las operaciones necesarias y notifica al Controlador.</li>
+      <li>El Controlador selecciona qué <strong>Vista</strong> mostrar como respuesta.</li>
+    </ul>
+
+    <div class="example-box">
+      <div class="ex-label">Ejemplo práctico — E-commerce</div>
+      <p style="font-size:0.9rem;"><strong>Vista:</strong> Página de producto con botón "Agregar al carrito".<br>
+      <strong>Controlador:</strong> Recibe el clic, verifica si hay stock.<br>
+      <strong>Modelo:</strong> Consulta la base de datos, actualiza el inventario y el carrito del usuario.<br>
+      <strong>Vista:</strong> Se actualiza mostrando "1 ítem en el carrito".</p>
+    </div>
+
+    <div class="pros-cons">
+      <div class="pros">
+        <h5>✦ Ventajas</h5>
+        <ul>
+          <li>Separación clara de responsabilidades</li>
+          <li>Fácil de mantener y escalar</li>
+          <li>Reutilización eficiente del código</li>
+          <li>Facilita el trabajo en equipo</li>
+        </ul>
+      </div>
+      <div class="cons">
+        <h5>✦ Desventajas</h5>
+        <ul>
+          <li>Puede ser complejo en apps pequeñas</li>
+          <li>Requiere estructura de proyecto clara</li>
+          <li>El Controlador puede volverse muy grande</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ===================== CAPAS ===================== -->
+  <section id="capas">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <h2>Patrón de Arquitectura por Capas</h2>
+    </div>
+
+    <p>Permite estructurar programas que pueden descomponerse en grupos de subtareas, cada una en un nivel particular de abstracción. <strong>Cada capa proporciona servicios a la siguiente</strong>. Los componentes están interconectados pero no dependen unos de otros — son <em>auto-independientes</em>.</p>
+
+    <div class="diagram">
+      <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+        <div class="d-box d-purple" style="width:280px; text-align:center;">Capa de Presentación (UI)</div>
+        <div style="color:var(--text-muted);">↕</div>
+        <div class="d-box d-blue" style="width:280px; text-align:center;">Capa de Aplicación / Servicio</div>
+        <div style="color:var(--text-muted);">↕</div>
+        <div class="d-box d-orange" style="width:280px; text-align:center;">Capa de Lógica de Negocio</div>
+        <div style="color:var(--text-muted);">↕</div>
+        <div class="d-box d-green" style="width:280px; text-align:center;">Capa de Acceso a Datos</div>
+      </div>
+    </div>
+
+    <h3>Las 4 capas</h3>
+
+    <div class="card">
+      <h4 style="color:var(--accent4);">I. Capa de Presentación</h4>
+      <p style="font-size:0.9rem;">Lo que ve el usuario. Presenta el sistema, comunica información y <strong>captura datos del usuario</strong>. Realiza un filtrado previo para comprobar que no hay errores de formato. Se comunica <em>únicamente</em> con la capa de negocio.</p>
+    </div>
+
+    <div class="card">
+      <h4 style="color:var(--accent);">II. Capa de Aplicación / Negocio</h4>
+      <p style="font-size:0.9rem;">Donde residen los programas que se ejecutan. Recibe peticiones del usuario y envía respuestas. Aquí se establecen las <strong>reglas del negocio</strong>. Se comunica con la capa de presentación y con la capa de datos.</p>
+    </div>
+
+    <div class="card">
+      <h4 style="color:var(--accent2);">III. Capa de Datos</h4>
+      <p style="font-size:0.9rem;">Donde residen los datos. Encargada de todo el <strong>almacenamiento y recuperación</strong>. Formada por gestores de bases de datos. Recibe solicitudes desde la capa de negocio.</p>
+    </div>
+
+    <div class="example-box">
+      <div class="ex-label">Ejemplo — Sistema de ventas</div>
+      <p style="font-size:0.9rem;">
+        <strong>Presentación:</strong> Formulario web para registrar una venta.<br>
+        <strong>Aplicación:</strong> Valida que haya stock, calcula el total con impuestos, aplica descuentos.<br>
+        <strong>Negocio:</strong> Aplica la regla "si el cliente es VIP, descuento del 10%".<br>
+        <strong>Datos:</strong> Guarda la venta en la base de datos y actualiza el inventario.
+      </p>
+    </div>
+
+    <h3>¿Cuándo usar este patrón?</h3>
+    <div class="grid-2">
+      <div class="card"><p style="font-size:0.9rem;">✅ Aplicaciones de escritorio generales</p></div>
+      <div class="card"><p style="font-size:0.9rem;">✅ Aplicaciones web de comercio electrónico</p></div>
+      <div class="card"><p style="font-size:0.9rem;">✅ Equipos inexpertos que necesitan estructura clara</p></div>
+      <div class="card"><p style="font-size:0.9rem;">✅ Apps con normas estrictas de mantenimiento</p></div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ===================== REPOSITORIO ===================== -->
+  <section id="repositorio">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <h2>Patrón de Repositorio</h2>
+    </div>
+
+    <p>Describe cómo comparte datos un conjunto de componentes en interacción. La mayoría de los sistemas que manejan grandes volúmenes de datos se constituyen sobre <strong>un repositorio compartido</strong>. Es uno de los patrones más populares para crear aplicaciones de nivel empresarial.</p>
+
+    <div class="diagram">
+      <div class="diagram-row">
+        <div class="d-box d-blue">Componente A</div>
+        <div class="d-box d-green">Componente B</div>
+        <div class="d-box d-purple">Componente C</div>
+      </div>
+      <div style="margin:8px; color:var(--text-muted);">↕ &nbsp;&nbsp;&nbsp; ↕ &nbsp;&nbsp;&nbsp; ↕</div>
+      <div class="diagram-row">
+        <div class="d-box d-orange" style="width:280px;">REPOSITORIO COMPARTIDO</div>
+      </div>
+      <div style="margin:8px; color:var(--text-muted);">↕</div>
+      <div class="diagram-row">
+        <div class="d-box d-red">Fuente de datos</div>
+      </div>
+    </div>
+
+    <h3>¿Por qué usar el Patrón Repositorio?</h3>
+    <ul class="step-list">
+      <li>El código de acceso a datos puede ser <strong>reutilizado</strong>.</li>
+      <li>Es fácil implementar la <strong>lógica del dominio</strong>.</li>
+      <li>Ayuda a <strong>desacoplar la lógica</strong> de negocio del acceso a datos.</li>
+      <li>La lógica de negocio puede ser <strong>probada fácilmente</strong> sin acceso real a los datos.</li>
+      <li>Facilita la <strong>inyección de dependencia</strong>, haciendo el código más testeable.</li>
+    </ul>
+
+    <div class="example-box">
+      <div class="ex-label">Ejemplo — Entorno de desarrollo de software</div>
+      <p style="font-size:0.9rem;">Un IDE (entorno de desarrollo) que tiene: editor Java, editor Python, analizador de diseño, generador de reportes y generador de código — todos compartiendo un <strong>repositorio del proyecto</strong> central. Ninguna herramienta necesita comunicarse directamente con las demás; todas leen y escriben en el repositorio.</p>
+    </div>
+
+    <div class="card">
+      <h4 style="color:var(--gold);">⚠️ Limitación importante</h4>
+      <p style="font-size:0.9rem;">Integrar nuevos componentes es difícil si sus modelos de datos no se ajustan al esquema acordado del repositorio. Distribuir el repositorio en múltiples máquinas puede generar problemas de redundancia e inconsistencia.</p>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ===================== CLIENTE-SERVIDOR ===================== -->
+  <section id="cliente-servidor">
+    <div class="section-header">
+      <span class="section-num">08</span>
+      <h2>Patrón Cliente-Servidor</h2>
+    </div>
+
+    <p>Se organiza como un conjunto de <strong>servicios y servidores asociados</strong>, y de clientes que acceden y usan esos servicios. Es la arquitectura más común para sistemas distribuidos. Los servicios y servidores pueden cambiar sin afectar otras partes del sistema.</p>
+
+    <div class="diagram">
+      <div class="diagram-row">
+        <div class="d-box d-blue">Cliente 1</div>
+        <div class="d-box d-blue">Cliente 2</div>
+        <div class="d-box d-blue">Cliente 3</div>
+      </div>
+      <div style="margin:8px; color:var(--text-muted); font-size:20px;">↕ &nbsp;(TCP/IP / HTTP)</div>
+      <div class="diagram-row">
+        <div class="d-box d-green">Servidor A</div>
+        <div class="d-box d-green">Servidor B</div>
+        <div class="d-box d-green">Servidor C</div>
+      </div>
+    </div>
+
+    <h3>Los 3 componentes principales</h3>
+
+    <div class="card">
+      <h4 style="color:var(--accent2);">🖥️ Servidores</h4>
+      <p style="font-size:0.9rem;">Ofrecen servicios a otros componentes. Ejemplos: servidor de impresión, servidor de archivos, servidor compilador. <em>No necesitan conocer la identidad de los clientes.</em></p>
+    </div>
+
+    <div class="card">
+      <h4 style="color:var(--accent);">💻 Clientes</h4>
+      <p style="font-size:0.9rem;">Solicitan los servicios que ofrecen los servidores. Habitualmente hay varias instancias del programa cliente ejecutándose de forma concurrente en diferentes computadoras. <em>Deben conocer los nombres de los servidores disponibles.</em></p>
+    </div>
+
+    <div class="card">
+      <h4 style="color:var(--accent4);">🌐 Red</h4>
+      <p style="font-size:0.9rem;">Permite a los clientes acceder a los servicios. La mayoría se implementa como sistema distribuido conectado mediante protocolos de Internet (HTTP, TCP/IP).</p>
+    </div>
+
+    <div class="example-box">
+      <div class="ex-label">Ejemplo — Sistema multimedia web</div>
+      <p style="font-size:0.9rem;">Un sistema multiusuario para películas y fotografías:<br>
+        • <strong>Servidor de video:</strong> maneja compresión/descompresión de video.<br>
+        • <strong>Servidor de imágenes:</strong> conserva imágenes en alta resolución.<br>
+        • <strong>Servidor de catálogo:</strong> maneja consultas y vínculos al sistema web.<br>
+        • <strong>Cliente:</strong> simple interfaz de usuario vía navegador web.<br>
+        Cada servidor puede actualizarse independientemente sin afectar a los demás.
+      </p>
+    </div>
+
+    <div class="pros-cons">
+      <div class="pros">
+        <h5>✦ Ventajas</h5>
+        <ul>
+          <li>Arquitectura distribuida eficiente</li>
+          <li>Fácil agregar nuevos servidores</li>
+          <li>Servidores actualizables sin afectar clientes</li>
+          <li>Separación e independencia</li>
+        </ul>
+      </div>
+      <div class="cons">
+        <h5>✦ Desventajas</h5>
+        <ul>
+          <li>Dependencia de la red</li>
+          <li>Gestión de identidad de clientes compleja</li>
+          <li>Latencia en llamadas remotas</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ===================== BUENAS PRÁCTICAS ===================== -->
+  <section id="buenas-practicas">
+    <div class="section-header">
+      <span class="section-num">09</span>
+      <h2>Buenas Prácticas en Arquitectura de Software</h2>
+    </div>
+
+    <p>Las siguientes prácticas están respaldadas por la industria y la bibliografía académica (Sommerville, Pressman, Buschmann). Aplicarlas reduce riesgos y aumenta la calidad del software.</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <h4 style="color:var(--accent);">👥 Equipo pequeño</h4>
+        <p style="font-size:0.9rem;">La arquitectura debe ser producida por un solo arquitecto o un grupo pequeño para garantizar coherencia conceptual.</p>
+        <div class="example-box" style="margin-top:10px;">
+          <div class="ex-label">Ejemplo</div>
+          <p style="font-size:0.85rem;">En lugar de que 20 devs decidan la arquitectura, un equipo de 2-3 arquitectos senior define la estructura y el resto la implementa.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4 style="color:var(--accent2);">📄 Documentación clara</h4>
+        <p style="font-size:0.9rem;">La arquitectura debe estar bien documentada con una notación acordada que todos los interesados puedan comprender con poco esfuerzo.</p>
+        <div class="example-box" style="margin-top:10px;">
+          <div class="ex-label">Ejemplo</div>
+          <p style="font-size:0.85rem;">Usar diagramas UML estándar + Wiki con decisiones arquitectónicas (ADRs) accesibles para todo el equipo.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4 style="color:var(--accent4);">🔍 Revisión activa</h4>
+        <p style="font-size:0.9rem;">Facilitar la arquitectura a los interesados, quienes deben estar involucrados activamente en su revisión.</p>
+        <div class="example-box" style="margin-top:10px;">
+          <div class="ex-label">Ejemplo</div>
+          <p style="font-size:0.85rem;">Realizar sesiones de Architecture Review Board (ARB) donde stakeholders validan que la arquitectura cumple sus necesidades.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4 style="color:var(--accent5);">⚖️ Separación de intereses</h4>
+        <p style="font-size:0.9rem;">Los módulos deben diseñarse con el principio de separación de intereses para que grupos distintos puedan desarrollarlos independientemente.</p>
+        <div class="example-box" style="margin-top:10px;">
+          <div class="ex-label">Ejemplo</div>
+          <p style="font-size:0.85rem;">El equipo de frontend trabaja en la Vista sin saber cómo el backend almacena los datos, gracias a una API bien definida.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4 style="color:var(--accent3);">🔌 Interfaces bien definidas</h4>
+        <p style="font-size:0.9rem;">Cada módulo tendrá una interfaz definida que oculta a los otros módulos los aspectos cambiables (principio de ocultamiento de información).</p>
+        <div class="example-box" style="margin-top:10px;">
+          <div class="ex-label">Ejemplo</div>
+          <p style="font-size:0.85rem;">Cambiar de MySQL a PostgreSQL no debería requerir modificar la capa de negocio si existe una interfaz de repositorio bien definida.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4 style="color:var(--gold);">📐 Pocos patrones de interacción</h4>
+        <p style="font-size:0.9rem;">La arquitectura debe seguir uno o pocos patrones de interacción para lograr mayor comprensión, menor tiempo de desarrollo y mayor modificabilidad.</p>
+        <div class="example-box" style="margin-top:10px;">
+          <div class="ex-label">Ejemplo</div>
+          <p style="font-size:0.85rem;">Un sistema que usa consistentemente REST para todas sus APIs es más fácil de entender que uno que mezcla REST, SOAP y GraphQL sin criterio.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4 style="color:var(--accent);">🧪 Análisis antes de implementar</h4>
+        <p style="font-size:0.9rem;">La arquitectura debe analizarse para comprobar medidas cuantitativas y propiedades cualitativas antes de que sea demasiado tarde para cambiarla.</p>
+        <div class="example-box" style="margin-top:10px;">
+          <div class="ex-label">Ejemplo</div>
+          <p style="font-size:0.85rem;">Hacer una prueba de carga con un prototipo antes de comprometerse con la arquitectura elegida para un sistema de alto tráfico.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4 style="color:var(--accent2);">↕ Separar productores de consumidores</h4>
+        <p style="font-size:0.9rem;">Los módulos que producen y los que consumen datos deben estar separados; esto aumenta la mantenibilidad porque generalmente solo una parte cambia.</p>
+        <div class="example-box" style="margin-top:10px;">
+          <div class="ex-label">Ejemplo</div>
+          <p style="font-size:0.85rem;">Un servicio de generación de reportes (consumidor) separado del servicio que registra transacciones (productor).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ===================== EVALUACIÓN ===================== -->
+  <section id="evaluacion">
+    <div class="eval-intro">
+      <h2>📝 Evaluación</h2>
+      <p>Pon a prueba tus conocimientos sobre arquitectura de software.</p>
+    </div>
+
+    <!-- TRUE / FALSE -->
+    <div class="tf-section">
+      <h3>Parte I — Verdadero o Falso</h3>
+      <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:24px;">Selecciona Verdadero (V) o Falso (F) para cada afirmación.</p>
+
+      <!-- Q1 -->
+      <div class="tf-item" id="tf1">
+        <div class="tf-question">1. En el patrón MVC, el Controlador es el responsable de manipular directamente los datos de la base de datos y mostrar la salida al usuario.</div>
+        <div class="tf-buttons">
+          <button class="tf-btn" onclick="checkTF(1,'true','false','El Controlador NO manipula datos directamente ni muestra salida. Su responsabilidad es servir de <strong>enlace</strong> entre la Vista y el Modelo. Es el <strong>Modelo</strong> quien gestiona los datos, y la <strong>Vista</strong> quien muestra la salida.')">V</button>
+          <button class="tf-btn" onclick="checkTF(1,'false','false','El Controlador NO manipula datos directamente ni muestra salida. Su responsabilidad es servir de <strong>enlace</strong> entre la Vista y el Modelo. Es el <strong>Modelo</strong> quien gestiona los datos, y la <strong>Vista</strong> quien muestra la salida.')">F</button>
+        </div>
+        <div class="tf-feedback" id="tf-fb-1"></div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="tf-item" id="tf2">
+        <div class="tf-question">2. En la arquitectura por capas, la capa de presentación puede comunicarse directamente con la capa de datos saltándose la capa de negocio.</div>
+        <div class="tf-buttons">
+          <button class="tf-btn" onclick="checkTF(2,'true','false','La arquitectura por capas es estricta: la <strong>capa de presentación se comunica únicamente con la capa de negocio</strong>, y esta se comunica con la capa de datos. Saltarse capas viola el patrón y rompe la independencia entre componentes.')">V</button>
+          <button class="tf-btn" onclick="checkTF(2,'false','false','La arquitectura por capas es estricta: la <strong>capa de presentación se comunica únicamente con la capa de negocio</strong>, y esta se comunica con la capa de datos. Saltarse capas viola el patrón y rompe la independencia entre componentes.')">F</button>
+        </div>
+        <div class="tf-feedback" id="tf-fb-2"></div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="tf-item" id="tf3">
+        <div class="tf-question">3. El Patrón de Repositorio facilita la reutilización del código de acceso a datos y permite que la lógica de negocio sea probada sin acceso directo a los datos.</div>
+        <div class="tf-buttons">
+          <button class="tf-btn" onclick="checkTF(3,'true','true','¡Correcto! El Patrón de Repositorio tiene exactamente estas dos ventajas: el código de acceso a datos es reutilizable y, al desacoplar la lógica, se pueden hacer pruebas unitarias de la lógica de negocio usando datos simulados (mocks) sin necesitar la base de datos real.')">V</button>
+          <button class="tf-btn" onclick="checkTF(3,'false','true','¡Correcto! El Patrón de Repositorio tiene exactamente estas dos ventajas: el código de acceso a datos es reutilizable y, al desacoplar la lógica, se pueden hacer pruebas unitarias de la lógica de negocio usando datos simulados (mocks) sin necesitar la base de datos real.')">F</button>
+        </div>
+        <div class="tf-feedback" id="tf-fb-3"></div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="tf-item" id="tf4">
+        <div class="tf-question">4. En la arquitectura Cliente-Servidor, el servidor necesita conocer la identidad de todos los clientes que acceden a sus servicios para poder responder correctamente.</div>
+        <div class="tf-buttons">
+          <button class="tf-btn" onclick="checkTF(4,'true','false','Es <strong>falso</strong>. Los servidores <em>no necesitan conocer la identidad de los clientes</em> ni cuántos acceden a sus servicios. Son los <strong>clientes</strong> quienes deben conocer los nombres de los servidores disponibles y los servicios que ofrecen.')">V</button>
+          <button class="tf-btn" onclick="checkTF(4,'false','false','Es <strong>falso</strong>. Los servidores <em>no necesitan conocer la identidad de los clientes</em> ni cuántos acceden a sus servicios. Son los <strong>clientes</strong> quienes deben conocer los nombres de los servidores disponibles y los servicios que ofrecen.')">F</button>
+        </div>
+        <div class="tf-feedback" id="tf-fb-4"></div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="tf-item" id="tf5">
+        <div class="tf-question">5. La arquitectura de software y el diseño de software son exactamente lo mismo, ya que ambos producen los mismos entregables y operan al mismo nivel de abstracción.</div>
+        <div class="tf-buttons">
+          <button class="tf-btn" onclick="checkTF(5,'true','false','Es <strong>falso</strong>. Difieren en tres áreas: <strong>nivel de abstracción</strong> (arquitectura = alto nivel; diseño = bajo nivel), <strong>entregables</strong> (arquitectura produce subsistemas e interfaces; diseño produce especificaciones de componentes) y <strong>áreas de enfoque</strong> (arquitectura = requerimientos no funcionales; diseño = requerimientos funcionales).')">V</button>
+          <button class="tf-btn" onclick="checkTF(5,'false','false','Es <strong>falso</strong>. Difieren en tres áreas: <strong>nivel de abstracción</strong> (arquitectura = alto nivel; diseño = bajo nivel), <strong>entregables</strong> (arquitectura produce subsistemas e interfaces; diseño produce especificaciones de componentes) y <strong>áreas de enfoque</strong> (arquitectura = requerimientos no funcionales; diseño = requerimientos funcionales).')">F</button>
+        </div>
+        <div class="tf-feedback" id="tf-fb-5"></div>
+      </div>
+
+      <!-- Q6 -->
+      <div class="tf-item" id="tf6">
+        <div class="tf-question">6. En la arquitectura de Flujo de Datos (Pipes & Filters), los datos ingresan al sistema y fluyen secuencialmente por módulos hasta llegar a un destino final.</div>
+        <div class="tf-buttons">
+          <button class="tf-btn" onclick="checkTF(6,'true','true','¡Exacto! En esta arquitectura el sistema se ve como una serie de transformaciones: los datos ingresan y <strong>fluyen a través de los módulos uno por uno</strong> hasta llegar a un destino final (salida o almacén de datos). Las operaciones son independientes entre sí.')">V</button>
+          <button class="tf-btn" onclick="checkTF(6,'false','true','¡Exacto! En esta arquitectura el sistema se ve como una serie de transformaciones: los datos ingresan y <strong>fluyen a través de los módulos uno por uno</strong> hasta llegar a un destino final (salida o almacén de datos). Las operaciones son independientes entre sí.')">F</button>
+        </div>
+        <div class="tf-feedback" id="tf-fb-6"></div>
+      </div>
+
+      <!-- Q7 -->
+      <div class="tf-item" id="tf7">
+        <div class="tf-question">7. Un patrón de diseño siempre afecta a la totalidad del sistema, mientras que un patrón arquitectónico solo afecta a un subcomponente.</div>
+        <div class="tf-buttons">
+          <button class="tf-btn" onclick="checkTF(7,'true','false','Es exactamente al contrario: si el impacto es relevante a la <strong>totalidad del sistema</strong> → hablamos de <strong>patrón de arquitectura</strong>. Si solo concierne a un <strong>subcomponente</strong> → es un <strong>patrón de diseño</strong>. Los patrones de diseño son menores en escala de abstracción.')">V</button>
+          <button class="tf-btn" onclick="checkTF(7,'false','false','Es exactamente al contrario: si el impacto es relevante a la <strong>totalidad del sistema</strong> → hablamos de <strong>patrón de arquitectura</strong>. Si solo concierne a un <strong>subcomponente</strong> → es un <strong>patrón de diseño</strong>. Los patrones de diseño son menores en escala de abstracción.')">F</button>
+        </div>
+        <div class="tf-feedback" id="tf-fb-7"></div>
+      </div>
+
+      <!-- Q8 -->
+      <div class="tf-item" id="tf8">
+        <div class="tf-question">8. El CRUD en el contexto del patrón MVC se refiere a las operaciones Create, Read, Update y Delete que gestiona el Modelo.</div>
+        <div class="tf-buttons">
+          <button class="tf-btn" onclick="checkTF(8,'true','true','¡Correcto! El <strong>Modelo</strong> en MVC tiene la responsabilidad de gestionar todas las operaciones CRUD: <strong>C</strong>reate (crear), <strong>R</strong>ead (leer), <strong>U</strong>pdate (actualizar) y <strong>D</strong>elete (eliminar). Esta es su función central como "Lógica de Negocio".')">V</button>
+          <button class="tf-btn" onclick="checkTF(8,'false','true','¡Correcto! El <strong>Modelo</strong> en MVC tiene la responsabilidad de gestionar todas las operaciones CRUD: <strong>C</strong>reate (crear), <strong>R</strong>ead (leer), <strong>U</strong>pdate (actualizar) y <strong>D</strong>elete (eliminar). Esta es su función central como "Lógica de Negocio".')">F</button>
+        </div>
+        <div class="tf-feedback" id="tf-fb-8"></div>
+      </div>
+    </div>
+
+    <!-- OPEN QUESTIONS -->
+    <div class="open-section">
+      <h3>Parte II — Preguntas Abiertas</h3>
+      <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:24px;">Responde con tus propias palabras. Al verificar, recibirás retroalimentación sobre tu respuesta.</p>
+
+      <div class="open-item">
+        <div class="open-q-num">Pregunta 01</div>
+        <div class="open-question">¿Cuál es la diferencia fundamental entre la capa Vista y la capa Modelo en el patrón MVC? ¿Qué pasaría si un desarrollador mezclara lógica de negocio dentro de la Vista?</div>
+        <textarea class="open-textarea" id="open-q1" placeholder="Escribe tu respuesta aquí..."></textarea>
+        <button class="open-check-btn" onclick="checkOpen(1)">Verificar respuesta</button>
+        <div class="open-feedback" id="open-fb-1">
+          <div class="feedback-correct">
+            <strong>Respuesta esperada:</strong> La <strong>Vista</strong> es la capa de interfaz gráfica (GUI): muestra información al usuario y captura sus interacciones (eventos), pero no contiene lógica de negocio. El <strong>Modelo</strong> contiene los datos y la lógica de negocio (CRUD, reglas, validaciones). Si se mezcla lógica de negocio en la Vista, se rompe la separación de responsabilidades: el código se vuelve difícil de mantener, no se puede reutilizar el modelo con diferentes vistas, y las pruebas unitarias se complican enormemente.
+          </div>
+        </div>
+      </div>
+
+      <div class="open-item">
+        <div class="open-q-num">Pregunta 02</div>
+        <div class="open-question">Explica cómo la arquitectura de software responde a los requerimientos no funcionales de seguridad y rendimiento. Da un ejemplo de cómo cada uno influye en las decisiones de diseño.</div>
+        <textarea class="open-textarea" id="open-q2" placeholder="Escribe tu respuesta aquí..."></textarea>
+        <button class="open-check-btn" onclick="checkOpen(2)">Verificar respuesta</button>
+        <div class="open-feedback" id="open-fb-2">
+          <div class="feedback-correct">
+            <strong>Respuesta esperada:</strong> <strong>Rendimiento:</strong> La arquitectura debe diseñarse para localizar operaciones críticas dentro de un pequeño número de componentes replicables en distintos procesadores (ejemplo: una tienda online usa múltiples servidores en balance de carga para manejar miles de peticiones simultáneas). <strong>Seguridad:</strong> Se requieren niveles protegidos en las capas más internas con alto grado de validación (ejemplo: un sistema bancario tiene una capa de seguridad que valida cada solicitud antes de permitir acceso a los datos financieros, y las capas internas solo son accesibles desde la capa de negocio, nunca directamente desde la presentación).
+          </div>
+        </div>
+      </div>
+
+      <div class="open-item">
+        <div class="open-q-num">Pregunta 03</div>
+        <div class="open-question">¿En qué situaciones elegirías usar el Patrón de Repositorio en lugar del patrón por Capas? ¿Pueden coexistir ambos en un mismo sistema?</div>
+        <textarea class="open-textarea" id="open-q3" placeholder="Escribe tu respuesta aquí..."></textarea>
+        <button class="open-check-btn" onclick="checkOpen(3)">Verificar respuesta</button>
+        <div class="open-feedback" id="open-fb-3">
+          <div class="feedback-correct">
+            <strong>Respuesta esperada:</strong> El <strong>Patrón de Repositorio</strong> es ideal cuando múltiples componentes necesitan acceder y compartir grandes volúmenes de datos desde un repositorio centralizado (ej: IDEs, sistemas CAD, plataformas de BI). El <strong>Patrón por Capas</strong> conviene para organizar la comunicación jerárquica de un sistema en capas de responsabilidad. <strong>Sí pueden coexistir:</strong> es muy común tener un sistema por capas donde la capa de acceso a datos implementa el patrón Repositorio internamente. Así, las capas superiores no saben cómo se almacenan los datos (ya sea en una BD SQL, MongoDB o un archivo), solo interactúan con la interfaz del repositorio.
+          </div>
+        </div>
+      </div>
+
+      <div class="open-item">
+        <div class="open-q-num">Pregunta 04</div>
+        <div class="open-question">Describe las etapas del Desarrollo Basado en Arquitectura y explica por qué es importante "asegurar que la implementación se ajusta a la arquitectura" como última etapa.</div>
+        <textarea class="open-textarea" id="open-q4" placeholder="Escribe tu respuesta aquí..."></textarea>
+        <button class="open-check-btn" onclick="checkOpen(4)">Verificar respuesta</button>
+        <div class="open-feedback" id="open-fb-4">
+          <div class="feedback-correct">
+            <strong>Respuesta esperada:</strong> Las 7 etapas son: (1) Hacer un caso de negocio, (2) Comprender los requisitos, (3) Crear o seleccionar una arquitectura, (4) Representar y comunicar la arquitectura, (5) Analizar o evaluar la arquitectura, (6) Implementar el sistema, (7) Asegurar que la implementación se ajusta a la arquitectura. La última etapa es crucial porque durante la implementación los desarrolladores frecuentemente toman "atajos" o decisiones ad hoc que violan la arquitectura diseñada. Si la implementación no refleja la arquitectura, se pierde la consistencia del sistema, aparecen deudas técnicas, y los beneficios de haber diseñado la arquitectura (mantenibilidad, escalabilidad, seguridad) se pierden gradualmente.
+          </div>
+        </div>
+      </div>
+
+      <div class="open-item">
+        <div class="open-q-num">Pregunta 05</div>
+        <div class="open-question">Compara el patrón Cliente-Servidor con la Arquitectura Orientada a Servicios (SOA). ¿En qué se parecen y en qué difieren? ¿Cuándo usarías cada uno?</div>
+        <textarea class="open-textarea" id="open-q5" placeholder="Escribe tu respuesta aquí..."></textarea>
+        <button class="open-check-btn" onclick="checkOpen(5)">Verificar respuesta</button>
+        <div class="open-feedback" id="open-fb-5">
+          <div class="feedback-correct">
+            <strong>Respuesta esperada:</strong> <strong>Similitudes:</strong> Ambos son distribuidos, ambos involucran componentes que consumen servicios de otros componentes, y ambos facilitan la escalabilidad. <strong>Diferencias:</strong> El patrón <strong>Cliente-Servidor</strong> es más simple — hay clientes y servidores con roles fijos, y los clientes deben conocer a qué servidor conectarse. La <strong>SOA</strong> es más flexible e independiente de tecnologías: cada funcionalidad es un servicio autónomo con interfaces invocables bien definidas que pueden combinarse dinámicamente para formar procesos de negocio complejos. <strong>Uso:</strong> Cliente-Servidor para aplicaciones donde los roles son claros (apps web, APIs simples). SOA para sistemas empresariales complejos con múltiples sistemas heredados que deben integrarse, o cuando diferentes equipos trabajan con tecnologías distintas.
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <button class="check-all-btn" onclick="showAllFeedback()">📊 Ver todas las respuestas</button>
+    <div class="score-box" id="score-box">
+      <p style="color:var(--text-muted); font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; margin-bottom:8px;">Puntaje en Verdadero/Falso</p>
+      <div class="score-num" id="score-num">–</div>
+      <p style="color:var(--text-muted); font-size:0.9rem; margin-top:8px;" id="score-msg"></p>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  <p>AIEP · Análisis de Sistemas · Semanas 8 &amp; 9 &nbsp;|&nbsp; Arquitectura de Software</p>
+</footer>
+
+<button class="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+  // ─── TRUE/FALSE ENGINE ───
+  const tfAnswers = {
+    1: 'false',
+    2: 'false',
+    3: 'true',
+    4: 'false',
+    5: 'false',
+    6: 'true',
+    7: 'false',
+    8: 'true'
+  };
+  const tfAnswered = {};
+
+  function checkTF(n, selected, correct, explanation) {
+    if (tfAnswered[n]) return; // prevent re-answering
+    tfAnswered[n] = true;
+
+    const item = document.getElementById('tf' + n);
+    const fb = document.getElementById('tf-fb-' + n);
+    const btns = item.querySelectorAll('.tf-btn');
+
+    btns.forEach(b => b.style.opacity = '0.5');
+    const selectedBtn = btns[selected === 'true' ? 0 : 1];
+    selectedBtn.style.opacity = '1';
+
+    if (selected === correct) {
+      item.classList.add('correct');
+      selectedBtn.classList.add(selected === 'true' ? 'selected-true' : 'selected-false');
+      fb.className = 'tf-feedback show ok';
+      fb.innerHTML = '✅ <strong>¡Correcto!</strong> ' + explanation;
+    } else {
+      item.classList.add('incorrect');
+      selectedBtn.classList.add(selected === 'true' ? 'selected-true' : 'selected-false');
+      fb.className = 'tf-feedback show wrong';
+      fb.innerHTML = '❌ <strong>Incorrecto.</strong> La respuesta correcta es <strong>' + (correct === 'true' ? 'VERDADERO' : 'FALSO') + '</strong>. ' + explanation;
+    }
+  }
+
+  // ─── OPEN QUESTIONS ENGINE ───
+  const openKeywords = {
+    1: ['vista','modelo','interfaz','gui','datos','lógica','negocio','mezcla','responsabilidad','separación','mantener','pruebas'],
+    2: ['rendimiento','seguridad','procesadores','capas','validación','protegidas','carga','bancario','tráfico'],
+    3: ['repositorio','capas','coexistir','centraliz','componentes','bd','múltiples','acceso','interfaz'],
+    4: ['etapas','caso de negocio','requisitos','arquitectura','comunicar','evaluar','implementar','ajusta','deuda','violación'],
+    5: ['cliente-servidor','soa','servicios','distribuido','diferencias','tecnología','flexible','empresarial','integrar']
+  };
+
+  function checkOpen(n) {
+    const ta = document.getElementById('open-q' + n);
+    const fb = document.getElementById('open-fb-' + n);
+    const answer = ta.value.trim().toLowerCase();
+
+    if (answer.length < 20) {
+      fb.className = 'open-feedback show wrong';
+      fb.innerHTML = '⚠️ Tu respuesta es muy corta. Elabora más tu explicación.';
+      return;
+    }
+
+    const keywords = openKeywords[n];
+    const hits = keywords.filter(kw => answer.includes(kw)).length;
+    const ratio = hits / keywords.length;
+
+    if (ratio >= 0.45) {
+      fb.className = 'open-feedback show ok';
+      fb.innerHTML = '✅ <strong>¡Buena respuesta!</strong> Tocaste los puntos clave del tema.' + fb.querySelector('.feedback-correct').outerHTML;
+    } else if (ratio >= 0.2) {
+      fb.className = 'open-feedback show partial';
+      fb.innerHTML = '⚠️ <strong>Respuesta parcial.</strong> Estás en el camino correcto, pero le faltan algunos elementos importantes.' + fb.querySelector('.feedback-correct').outerHTML;
+    } else {
+      fb.className = 'open-feedback show wrong';
+      fb.innerHTML = '❌ <strong>Necesita más desarrollo.</strong> Revisa el contenido y amplía tu respuesta.' + fb.querySelector('.feedback-correct').outerHTML;
+    }
+  }
+
+  function showAllFeedback() {
+    let correct = 0;
+    let total = Object.keys(tfAnswers).length;
+
+    for (let n = 1; n <= total; n++) {
+      if (!tfAnswered[n]) {
+        const item = document.getElementById('tf' + n);
+        const fb = document.getElementById('tf-fb-' + n);
+        item.classList.add('incorrect');
+        fb.className = 'tf-feedback show wrong';
+        const correctVal = tfAnswers[n];
+        fb.innerHTML = '❌ <strong>Sin responder.</strong> La respuesta correcta era <strong>' + (correctVal === 'true' ? 'VERDADERO' : 'FALSO') + '</strong>.';
+        tfAnswered[n] = true;
+      } else {
+        const selectedCorrect = document.querySelector('#tf' + n + ' .tf-feedback.ok');
+        if (selectedCorrect) correct++;
+      }
+    }
+
+    // show open question feedback
+    for (let n = 1; n <= 5; n++) {
+      const ta = document.getElementById('open-q' + n);
+      if (!ta.value.trim()) {
+        const fb = document.getElementById('open-fb-' + n);
+        fb.className = 'open-feedback show wrong';
+        const inner = fb.querySelector('.feedback-correct');
+        fb.innerHTML = '❌ <strong>Sin responder.</strong>' + (inner ? inner.outerHTML : '');
+      }
+    }
+
+    const scoreBox = document.getElementById('score-box');
+    const scoreNum = document.getElementById('score-num');
+    const scoreMsg = document.getElementById('score-msg');
+    scoreBox.classList.add('show');
+    scoreNum.textContent = correct + ' / ' + total;
+
+    const pct = (correct / total) * 100;
+    if (pct === 100) scoreMsg.textContent = '🏆 ¡Perfecto! Dominas todos los conceptos.';
+    else if (pct >= 75) scoreMsg.textContent = '🎯 Muy bien. Tienes una comprensión sólida.';
+    else if (pct >= 50) scoreMsg.textContent = '📚 Aprobado. Repasa los conceptos donde fallaste.';
+    else scoreMsg.textContent = '🔁 Necesitas repasar. Vuelve a leer el material.';
+
+    scoreBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  // ─── SCROLL TOP VISIBILITY ───
+  window.addEventListener('scroll', () => {
+    const btn = document.querySelector('.scroll-top');
+    btn.style.opacity = window.scrollY > 400 ? '1' : '0';
+    btn.style.pointerEvents = window.scrollY > 400 ? 'auto' : 'none';
+  });
+  document.querySelector('.scroll-top').style.opacity = '0';
+</script>
+
+</body>
+</html>
